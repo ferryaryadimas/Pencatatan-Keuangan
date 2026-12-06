@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <link rel="apple-touch-icon" href="./logo.svg" />
   <title>DompetKu — Pencatatan Keuangan</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -39,16 +41,27 @@
 
     <!-- Header & Balance Card -->
     <header class="bg-slate-900 text-white pt-5 pb-7 px-5 rounded-b-[2rem] shadow-lg">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h1 class="text-lg font-bold tracking-tight leading-tight">DompetKu</h1>
-          <!-- Status Sinkronisasi Real-time -->
-          <div id="syncStatus" class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-400 font-medium">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-            <span id="syncText">Menyiapkan...</span>
+      <div class="flex items-center justify-between mb-4 gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Logo Aplikasi (logo.svg) -->
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shrink-0 shadow-sm backdrop-blur-sm">
+            <img
+              src="./logo.svg"
+              alt="Logo DompetKu"
+              class="w-full h-full object-contain"
+              onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='https://raw.githubusercontent.com/ferryaryadimas/Pencatatan-Keuangan/main/logo.svg';}else{this.onerror=null;this.src='https://placehold.co/64x64/1e293b/10b981?text=DK';}"
+            />
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg font-bold tracking-tight leading-tight truncate">DompetKu</h1>
+            <!-- Status Sinkronisasi Real-time -->
+            <div id="syncStatus" class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-400 font-medium">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+              <span id="syncText" class="truncate">Menyiapkan...</span>
+            </div>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <select id="monthFilter" class="bg-slate-800 text-xs text-slate-200 border border-slate-700 rounded-xl px-2.5 py-2 outline-none focus:border-emerald-500">
             <option value="all">Semua Waktu</option>
           </select>
@@ -277,8 +290,7 @@
 
   <script>
     // =====================================================================
-    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI
-    // Format wajib: https://script.google.com/macros/s/...../exec
+    // URL WEB APP GOOGLE APPS SCRIPT AKTIF (TERPASANG PERMANEN)
     // =====================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw3UIhxltMJT2mC1jkmX7i1fTlPHga4EIaOElxT2aeh4IoAwbngiQPKUGgYSAn6RSFbZg/exec";
 
