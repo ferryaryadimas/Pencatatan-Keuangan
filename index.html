@@ -90,30 +90,24 @@
       padding-right: 1.65rem;
     }
 
-    /* Kunci lebar & tinggi input tanggal agar sejajar 100% dengan kolom lain di iOS Safari & Android */
-    input[type="date"] {
-      position: relative;
-      display: block;
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      height: 48px;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-
-    input[type="date"]::-webkit-date-and-time-value {
-      text-align: left;
-      margin: 0;
-    }
-
-    input[type="date"]::-webkit-calendar-picker-indicator {
+    /* Overlay input tanggal transparan agar teks tanggal rapi & rata tengah sempurna di Safari iPhone 13 & Android */
+    .date-native-overlay {
       position: absolute;
-      right: 0;
-      top: 0;
-      width: 3rem;
+      inset: 0;
+      width: 100%;
       height: 100%;
       opacity: 0;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      z-index: 10;
+    }
+
+    .date-native-overlay::-webkit-calendar-picker-indicator {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       cursor: pointer;
     }
 
@@ -454,17 +448,18 @@
           />
         </div>
 
-        <!-- Input Tanggal -->
+        <!-- Input Tanggal (Tampilan kustom presisi + overlay kalender bawaan iPhone/Android) -->
         <div class="w-full min-w-0">
-          <label class="block text-xs font-semibold text-slate-500 mb-1">Tanggal</label>
-          <div class="relative w-full min-w-0">
+          <label for="inputTanggal" class="block text-xs font-semibold text-slate-500 mb-1">Tanggal</label>
+          <div class="relative w-full min-w-0 h-12 px-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between transition focus-within:border-emerald-500 focus-within:bg-white">
+            <span id="dateDisplayText" class="text-base text-slate-900 truncate select-none">Pilih tanggal</span>
+            <i data-lucide="calendar" class="w-4 h-4 text-slate-400 shrink-0 pointer-events-none"></i>
             <input
               type="date"
               id="inputTanggal"
               required
-              class="block w-full min-w-0 max-w-full h-12 pl-4 pr-10 bg-slate-50 text-slate-900 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition"
+              class="date-native-overlay"
             />
-            <i data-lucide="calendar" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           </div>
         </div>
 
@@ -595,6 +590,21 @@
       return `${Number(d)} ${bulan[Number(m) - 1] || ''} ${y}`;
     }
 
+    function formatDateIndoFull(dateStr) {
+      if (!dateStr) return 'Pilih tanggal';
+      const [y, m, d] = dateStr.split('-');
+      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      return `${Number(d)} ${bulan[Number(m) - 1] || ''} ${y}`;
+    }
+
+    function updateDateDisplay() {
+      const val = document.getElementById('inputTanggal').value;
+      const display = document.getElementById('dateDisplayText');
+      if (display) {
+        display.textContent = formatDateIndoFull(val);
+      }
+    }
+
     function escapeHtml(text) {
       const div = document.createElement('div');
       div.textContent = text;
@@ -653,6 +663,16 @@
     document.getElementById('searchInput').addEventListener('input', function (e) {
       searchQuery = e.target.value.trim().toLowerCase();
       renderList();
+    });
+
+    // Sinkronkan label tanggal kustom saat tanggal dipilih dari kalender iPhone/Android/Desktop
+    const inputTanggalEl = document.getElementById('inputTanggal');
+    inputTanggalEl.addEventListener('change', updateDateDisplay);
+    inputTanggalEl.addEventListener('input', updateDateDisplay);
+    inputTanggalEl.addEventListener('click', function () {
+      if (typeof this.showPicker === 'function') {
+        try { this.showPicker(); } catch (err) {}
+      }
     });
 
     // --- API & Auto-Sync Layer ---
@@ -1201,6 +1221,7 @@
       document.getElementById('modalTitle').textContent = 'Catat Transaksi';
       document.getElementById('submitBtn').innerHTML = '<span>Simpan Transaksi</span>';
       document.getElementById('inputTanggal').value = getTodayDate();
+      updateDateDisplay();
 
       selectedSourceWallet = currentWalletFilter !== 'all' ? currentWalletFilter : 'Blu';
       selectedTargetWallet = WALLETS.find(x => x !== selectedSourceWallet) || 'BCA';
@@ -1228,6 +1249,7 @@
       document.getElementById('inputNominal').value = formatTitik(tx.nominal);
       document.getElementById('inputKeterangan').value = tx.keterangan || '';
       document.getElementById('inputTanggal').value = tx.tanggal || getTodayDate();
+      updateDateDisplay();
 
       document.getElementById('modalOverlay').classList.remove('hidden');
     }
